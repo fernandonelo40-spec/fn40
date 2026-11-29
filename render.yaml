@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: wb2-licencas
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # 1 worker só: o loop do Telegram deve rodar em um único processo
+    startCommand: gunicorn server:app --workers 1 --threads 4 --timeout 120
+    disk:
+      name: wb2-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: API_KEY
+        sync: false
+      - key: DB_PATH
+        value: /data/wb2_server.db
+      - key: PYTHON_VERSION
+        value: "3.12"
