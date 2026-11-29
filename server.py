@@ -126,7 +126,8 @@ def _teclado(fp):
 
 
 def enviar_pedido(fp, host, user):
-    texto = (f"⚠️ *WB2 — novo PC*\n\n*ID:* `{fp}`\n*PC:* {host}\n*Usuário:* {user}\n\nLibera?")
+    texto = (f"😏 *Safadinho, tentando copiar, vou contar tudo pro xitão* :/\n\n"
+             f"*ID:* `{fp}`\n*PC:* {host}\n*Usuário:* {user}\n\nLibera mesmo assim?")
     try:
         tg("sendMessage", {"chat_id": TELEGRAM_CHAT_ID, "text": texto,
                            "parse_mode": "Markdown", "reply_markup": json.dumps(_teclado(fp))})
