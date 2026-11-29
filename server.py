@@ -280,6 +280,32 @@ def registrar():
     return jsonify({"status": st})
 
 
+@app.route("/bloquear_timeout", methods=["POST"])
+def bloquear_timeout():
+    """Chamado pelo app quando você não respondeu a tempo. Marca bloqueado
+    e te avisa no Telegram, com botões para liberar depois."""
+    if not _auth_ok(request):
+        return jsonify({"erro": "nao autorizado"}), 401
+    d = request.get_json(silent=True) or {}
+    fp = (d.get("fp") or "").strip()
+    host = d.get("host", "")
+    user = d.get("user", "")
+    if not fp:
+        return jsonify({"erro": "fp vazio"}), 400
+    set_status(fp, "bloqueado", host, user)
+    try:
+        tg("sendMessage", {
+            "chat_id": TELEGRAM_CHAT_ID,
+            "text": (f"⛔ *PC bloqueado por falta de resposta*\n\n"
+                     f"*ID:* `{fp}`\n*PC:* {host}\n\nQuer liberar?"),
+            "parse_mode": "Markdown",
+            "reply_markup": json.dumps(_teclado(fp)),
+        })
+    except Exception:
+        pass
+    return jsonify({"status": "bloqueado"})
+
+
 # inicia o loop do Telegram junto com o servidor
 init_db()
 if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
